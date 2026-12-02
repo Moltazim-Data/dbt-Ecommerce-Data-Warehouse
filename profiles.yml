@@ -1,0 +1,7 @@
+donaumarkt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: donaumarkt.duckdb
+      threads: 4

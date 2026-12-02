@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Cleaned customers – e-mail lower-case and trimmed, country as ISO code, opt-in as boolean.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: email
+        tests: [unique, not_null]
+      - name: country_code
+        tests:
+          - accepted_values: {arguments: {values: ['AT', 'DE', 'CH']}}
+
+  - name: stg_orders
+    description: One row per order – duplicated export rows removed, status normalised, UTC timestamp converted to a Vienna order date.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_customers'), field: customer_id}}
+      - name: order_status
+        tests:
+          - accepted_values: {arguments: {values: ['paid', 'refunded', 'cancelled']}}
+      - name: shipping_fee_eur
+        tests: [not_negative]
+
+  - name: stg_order_items
+    description: Order lines with prices parsed from decimal-comma text.
+    columns:
+      - name: order_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_orders'), field: order_id}}
+      - name: sku
+        tests:
+          - relationships: {arguments: {to: ref('stg_products'), field: sku}}
+      - name: line_revenue_eur
+        tests: [not_negative]
+
+  - name: stg_products
+    columns:
+      - name: sku
+        tests: [unique, not_null]
+
+  - name: stg_ad_spend
+    description: Daily ad spend per channel (Meta, Google, TikTok).
+    columns:
+      - name: channel
+        tests:
+          - accepted_values: {arguments: {values: ['meta', 'google', 'tiktok']}}
+      - name: spend_eur
+        tests: [not_null, not_negative]

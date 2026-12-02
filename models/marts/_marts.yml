@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "Order fact table (incremental). Revenue = net product revenue of paid orders after discounts, without shipping."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships: {arguments: {to: ref('dim_customers'), field: customer_id}}
+      - name: net_product_revenue_eur
+        tests: [not_null, not_negative]
+
+  - name: dim_customers
+    description: One row per customer with lifetime value, cohort, first-order channel and segment.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: segment
+        tests:
+          - accepted_values: {arguments: {values: ['VIP', 'Repeat', 'One-time', 'Lapsed', 'No purchase']}}
+
+  - name: dim_products
+    columns:
+      - name: sku
+        tests: [unique, not_null]
+
+  - name: fct_marketing_daily
+    description: Spend, clicks and last-click attributed orders, new customers and revenue per day and channel.
+    tests:
+      - dbt_utils_free_unique_combination:
+          arguments: {columns: ['spend_date', 'channel']}
+
+  - name: mart_monthly_kpis
+    description: Monthly business KPIs – revenue, AOV, gross margin, new customers, refund rate, MER, blended CAC.
+    columns:
+      - name: order_month
+        tests: [unique, not_null]
+
+  - name: mart_cohort_retention
+    description: Share of each first-order cohort that buys again N months later.
+    columns:
+      - name: retention_rate
+        tests: [not_negative]
+
+exposures:
+  - name: management_dashboard
+    type: dashboard
+    maturity: medium
+    description: Power BI dashboard for management – monthly KPIs, marketing efficiency and cohorts.
+    owner: {name: Abdelhamid Moltazim}
+    depends_on:
+      - ref('mart_monthly_kpis')
+      - ref('fct_marketing_daily')
+      - ref('mart_cohort_retention')
+      - ref('dim_customers')

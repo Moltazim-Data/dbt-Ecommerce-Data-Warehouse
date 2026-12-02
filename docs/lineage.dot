@@ -1,0 +1,54 @@
+digraph G { rankdir=LR; nodesep=0.25; ranksep=0.9; node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10];
+subgraph "cluster_raw" { label="raw"; fontname="Helvetica"; color="#BBBBBB";
+"seed.donaumarkt_analytics.raw_ad_spend" [label="raw_ad_spend", fillcolor="#E5E5E5"];
+"seed.donaumarkt_analytics.raw_customers" [label="raw_customers", fillcolor="#E5E5E5"];
+"seed.donaumarkt_analytics.raw_products" [label="raw_products", fillcolor="#E5E5E5"];
+"seed.donaumarkt_analytics.raw_order_items" [label="raw_order_items", fillcolor="#E5E5E5"];
+"seed.donaumarkt_analytics.raw_orders" [label="raw_orders", fillcolor="#E5E5E5"];
+}
+subgraph "cluster_staging" { label="staging"; fontname="Helvetica"; color="#BBBBBB";
+"model.donaumarkt_analytics.stg_ad_spend" [label="stg_ad_spend", fillcolor="#D6E4F5"];
+"model.donaumarkt_analytics.stg_products" [label="stg_products", fillcolor="#D6E4F5"];
+"model.donaumarkt_analytics.stg_customers" [label="stg_customers", fillcolor="#D6E4F5"];
+"model.donaumarkt_analytics.stg_order_items" [label="stg_order_items", fillcolor="#D6E4F5"];
+"model.donaumarkt_analytics.stg_orders" [label="stg_orders", fillcolor="#D6E4F5"];
+}
+subgraph "cluster_intermediate" { label="intermediate"; fontname="Helvetica"; color="#BBBBBB";
+"model.donaumarkt_analytics.int_orders_enriched" [label="int_orders_enriched", fillcolor="#FCE9C8"];
+"model.donaumarkt_analytics.int_order_lines" [label="int_order_lines", fillcolor="#FCE9C8"];
+}
+subgraph "cluster_marts" { label="marts"; fontname="Helvetica"; color="#BBBBBB";
+"model.donaumarkt_analytics.mart_cohort_retention" [label="mart_cohort_retention", fillcolor="#D4EDDA"];
+"model.donaumarkt_analytics.dim_customers" [label="dim_customers", fillcolor="#D4EDDA"];
+"model.donaumarkt_analytics.dim_products" [label="dim_products", fillcolor="#D4EDDA"];
+"model.donaumarkt_analytics.fct_orders" [label="fct_orders", fillcolor="#D4EDDA"];
+"model.donaumarkt_analytics.mart_monthly_kpis" [label="mart_monthly_kpis", fillcolor="#D4EDDA"];
+"model.donaumarkt_analytics.fct_marketing_daily" [label="fct_marketing_daily", fillcolor="#D4EDDA"];
+}
+"exposure.donaumarkt_analytics.management_dashboard" [label="management_dashboard\n(Power BI)", shape=note, fillcolor="#F8D7DA"];
+"model.donaumarkt_analytics.int_order_lines" -> "model.donaumarkt_analytics.int_orders_enriched" [color="#777777"];
+"model.donaumarkt_analytics.stg_orders" -> "model.donaumarkt_analytics.int_orders_enriched" [color="#777777"];
+"model.donaumarkt_analytics.stg_order_items" -> "model.donaumarkt_analytics.int_order_lines" [color="#777777"];
+"model.donaumarkt_analytics.stg_products" -> "model.donaumarkt_analytics.int_order_lines" [color="#777777"];
+"model.donaumarkt_analytics.dim_customers" -> "model.donaumarkt_analytics.mart_cohort_retention" [color="#777777"];
+"model.donaumarkt_analytics.fct_orders" -> "model.donaumarkt_analytics.mart_cohort_retention" [color="#777777"];
+"model.donaumarkt_analytics.fct_orders" -> "model.donaumarkt_analytics.dim_customers" [color="#777777"];
+"model.donaumarkt_analytics.stg_customers" -> "model.donaumarkt_analytics.dim_customers" [color="#777777"];
+"model.donaumarkt_analytics.int_order_lines" -> "model.donaumarkt_analytics.dim_products" [color="#777777"];
+"model.donaumarkt_analytics.fct_orders" -> "model.donaumarkt_analytics.dim_products" [color="#777777"];
+"model.donaumarkt_analytics.stg_products" -> "model.donaumarkt_analytics.dim_products" [color="#777777"];
+"model.donaumarkt_analytics.int_orders_enriched" -> "model.donaumarkt_analytics.fct_orders" [color="#777777"];
+"model.donaumarkt_analytics.fct_orders" -> "model.donaumarkt_analytics.mart_monthly_kpis" [color="#777777"];
+"model.donaumarkt_analytics.fct_marketing_daily" -> "model.donaumarkt_analytics.mart_monthly_kpis" [color="#777777"];
+"model.donaumarkt_analytics.stg_ad_spend" -> "model.donaumarkt_analytics.fct_marketing_daily" [color="#777777"];
+"model.donaumarkt_analytics.fct_orders" -> "model.donaumarkt_analytics.fct_marketing_daily" [color="#777777"];
+"seed.donaumarkt_analytics.raw_ad_spend" -> "model.donaumarkt_analytics.stg_ad_spend" [color="#777777"];
+"seed.donaumarkt_analytics.raw_products" -> "model.donaumarkt_analytics.stg_products" [color="#777777"];
+"seed.donaumarkt_analytics.raw_customers" -> "model.donaumarkt_analytics.stg_customers" [color="#777777"];
+"seed.donaumarkt_analytics.raw_order_items" -> "model.donaumarkt_analytics.stg_order_items" [color="#777777"];
+"seed.donaumarkt_analytics.raw_orders" -> "model.donaumarkt_analytics.stg_orders" [color="#777777"];
+"model.donaumarkt_analytics.mart_monthly_kpis" -> "exposure.donaumarkt_analytics.management_dashboard" [color="#777777"];
+"model.donaumarkt_analytics.fct_marketing_daily" -> "exposure.donaumarkt_analytics.management_dashboard" [color="#777777"];
+"model.donaumarkt_analytics.mart_cohort_retention" -> "exposure.donaumarkt_analytics.management_dashboard" [color="#777777"];
+"model.donaumarkt_analytics.dim_customers" -> "exposure.donaumarkt_analytics.management_dashboard" [color="#777777"];
+}
