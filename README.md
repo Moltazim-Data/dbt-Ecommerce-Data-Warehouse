@@ -1,5 +1,7 @@
 # Analytics Engineering with dbt – E-Commerce Data Warehouse
 
+[![tests](https://github.com/Moltazim-Data/dbt-ecommerce-data-warehouse/actions/workflows/dbt_ci.yml/badge.svg)](https://github.com/Moltazim-Data/dbt-ecommerce-data-warehouse/actions/workflows/dbt_ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+
 > Practice project: a tested, documented data warehouse for a fictional Vienna online shop (*Donaumarkt*, home & living). Messy raw exports from the shop and the ad platforms are turned into clean **staging → intermediate → marts** layers with **dbt** on **DuckDB**, ready for Power BI.
 
 ![Lineage](docs/lineage.png)
@@ -58,6 +60,9 @@ python scripts/lineage.py               # lineage diagram (needs Graphviz)
 - **Last-click attribution** via `utm_source` – simple and transparent; its limits are documented.
 
 **Tech:** dbt Core · DuckDB · SQL · Jinja · Python (data generator) · Graphviz · GitHub Actions · Power BI
+
+## License
+MIT – see [LICENSE](LICENSE). Sample data only.
 
 ---
 
